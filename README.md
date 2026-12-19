@@ -1,6 +1,5 @@
 # three.ws Video to Motion: Markerless Motion Capture from Video to GLB and BVH (MCP Server)
 
-[![CI](https://github.com/nirholas/three-ws-video-to-motion/actions/workflows/ci.yml/badge.svg)](https://github.com/nirholas/three-ws-video-to-motion/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-%3E%3D3.11-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![MCP: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-555)](#connect)
