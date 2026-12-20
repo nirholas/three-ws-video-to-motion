@@ -477,7 +477,10 @@ def foot_slip(pose: _Pose, planted: list[np.ndarray], fps: float) -> float:
 
 
 def write_animation(posed: Posed, glb: GLB, name: str) -> GLB:
-    """Return a copy of ``glb`` carrying ``posed`` as its only animation."""
+    """Return a copy of ``glb`` with ``posed`` added as its first animation.
+
+    Animations the model already has (a user's own idle, walk, wave...) are kept after it, so a retargeted avatar
+    is the user's model with the clip added. If ``name`` is taken, the new clip gets a numbered name."""
     import copy
 
     from ..io.gltf import add_animation, strip_for_output
@@ -485,7 +488,13 @@ def write_animation(posed: Posed, glb: GLB, name: str) -> GLB:
     g = GLB(copy.deepcopy(glb.json), bytearray(glb.bin))
     times = np.arange(posed.hips_t.shape[0]) / posed.fps
     hips = posed.rig.mapping["hips"]
-    add_animation(g, name, times, posed.local, {hips: posed.hips_t})
+    anims = g.json.get("animations")
+    taken = {a.get("name") for a in anims} if isinstance(anims, list) else set()
+    unique, k = name, 2
+    while unique in taken:
+        unique, k = f"{name}_{k}", k + 1
+    idx = add_animation(g, unique, times, posed.local, {hips: posed.hips_t}, replace=not isinstance(anims, list))
+    g.json["animations"].insert(0, g.json["animations"].pop(idx))  # players and the preview page show the first
     strip_for_output(g)
     return g
 
