@@ -64,7 +64,8 @@ DOWNLOAD_NAMES = {
 INSTRUCTIONS = """three.ws Video to Motion turns a video of one person moving into 3D animation.
 
 Typical flow:
-1. create_motion_from_video with an https link to an MP4, MOV or WebM (up to 30 s, 200 MB). For a local file,
+1. create_motion_from_video with an https link to an MP4, MOV or WebM file (up to 200 MB; a longer clip is trimmed
+   to its first 30 s with a warning). A YouTube or other web-page link does not work. For a local file,
    call create_upload_url first and PUT the bytes, then pass upload_id.
 2. Call get_motion_job with the job_id. Each call waits on the server (up to 25 s) and answers as soon as the job
    finishes, so call it again right away, with no pause, until status is done. Then show the user the preview_url
@@ -354,7 +355,7 @@ class App:
         if job.kind not in ("capture", "loop"):
             return "motion_id must come from create_motion_from_video, make_loop or list_sample_motions."
         if job.status != "done":
-            return f"That motion is not finished yet (status {job.status}); poll get_motion_job first."
+            return f"That motion is not finished yet (status {job.status}); call get_motion_job until it is done."
         return None
 
     # ------------------------------------------------------------------ MCP
@@ -380,7 +381,8 @@ class App:
             idempotency_key: Annotated[str | None, Field(max_length=100, description="Optional key; repeating a call with the same key returns the same job instead of starting a new one.")] = None,
         ) -> CallToolResult:
             """Start capturing 3D motion from a video of a person. Returns a job_id immediately; capture takes about
-            1 to 3 minutes for a 10 s clip. Then poll get_motion_job(job_id). Output: an animated GLB character, an
+            1 to 3 minutes for a 10 s clip. Then call get_motion_job(job_id), which waits on the server, again right away
+            until done. Clips over 30 s are trimmed to their first 30 s (or the trim window) with a warning. Output: an animated GLB character, an
             animation-only GLB for game engines, BVH, a quality report and a preview page link. Best input: one person,
             whole body visible, steady camera, plain background, 5 to 10 seconds."""
             if bool(video_url) == bool(upload_id):
@@ -473,7 +475,8 @@ class App:
             """Put a captured motion onto another humanoid character and return that character as an animated GLB.
             The skeleton is mapped automatically (VRM humanoid data, common bone names, or body structure), A-pose and
             T-pose binds both work, and feet are re-planted for the new proportions. Usually finishes within a few
-            seconds; if not, poll get_motion_job."""
+            seconds; if not, call get_motion_job (it waits for the job). A GLB keeps its own animations (the new clip is
+            added first); a VRM comes back as a GLB that keeps its VRM data (VRMC_vrm)."""
             given = [x for x in (avatar_url, avatar_upload_id, rig) if x]
             if len(given) != 1:
                 return app.error("bad_request", "Give exactly one of avatar_url, avatar_upload_id or rig.")

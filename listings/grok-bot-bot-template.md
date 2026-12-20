@@ -77,7 +77,8 @@ Workflow:
    call create_upload_url, upload the file with an HTTP PUT if you have a tool that can do that, then pass upload_id;
    otherwise ask them for a public link.
 
-4. Report progress: poll get_motion_job every 15 to 20 seconds, and give a short update ("tracking pose, 40%")
+4. Report progress: call get_motion_job until status is done. Each call waits on the server for up to 25 seconds
+   and answers as soon as the job finishes, so call it again right away. Give a short update ("tracking pose, 40%")
    at most every minute. Capture of a 10-second clip usually takes one to a few minutes; say so up front.
 
 5. When it is done, share: the preview_url (video and character side by side), the character GLB, the

@@ -36,7 +36,7 @@ code):
 |---|---|
 | GitHub repository or MCP server URL | `https://motion.three.ws/mcp` |
 | Name (2 to 80 characters) | three.ws Video to Motion |
-| Description (10 to 2,000 characters) | the text below (1,423 characters) |
+| Description (10 to 2,000 characters) | the text below (1,473 characters) |
 | Logo URL (optional, https) | `https://motion.three.ws/static/icon-512.png` |
 | Website (optional, https) | `https://motion.three.ws/` |
 
@@ -53,7 +53,7 @@ Turn a video of a person moving into 3D animation. Give it a link to a phone cli
 
 How it works: one person is tracked through the video (pick a person by index when there are several), the 3D pose is filtered, the feet are planted on a floor to stop sliding, and the body is solved onto a standard humanoid skeleton. The quality report says in plain language how much of the clip was tracked, how shaky it is, how much the feet slide, and where confidence was low.
 
-Best input: one person, whole body in view, steady camera, plain background, 5 to 10 seconds; up to 30 s and 200 MB (MP4, MOV or WebM). A 10-second clip takes about a minute on one CPU, plus any queue. Single-camera capture is approximate: hidden limbs are guessed, very fast spins can blur, and fingers are not captured.
+Best input: one person, whole body in view, steady camera, plain background, 5 to 10 seconds; up to 200 MB (MP4, MOV or WebM); a longer clip is trimmed to its first 30 s with a warning. A 10-second clip takes about a minute on one CPU, plus any queue. Single-camera capture is approximate: hidden limbs are guessed, very fast spins can blur, and fingers are not captured.
 
 Privacy: input videos are deleted as soon as capture finishes, and results after 24 hours (or right away with delete_motion). Free, no account, no tracking. The capture worker has no network access.
 
