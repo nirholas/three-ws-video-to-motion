@@ -379,3 +379,26 @@ def test_local_floor_follows_a_sloped_walk():
     assert contacts.any(axis=1).mean() > 0.8 and airborne.mean() < 0.1
     raw_contacts, raw_air = foot_contacts(pts, fps)  # without the local floor most of the clip looks airborne
     assert raw_air.mean() > 0.3
+
+
+def test_loop_files_close_exactly_after_foot_lock():
+    """Grounding and foot lock treat the clip as a line; the loop's closing key must still equal its first key in
+    loop.bvh and both loop GLBs (a live walk loop.bvh was 0.2 degrees and 2.3 cm off before)."""
+    m = cyclic_motion(period_s=1.0, seconds=4.0, travel=1.2)
+    m.hips = m.hips + np.stack([0.03 * np.sin(np.arange(m.frames) * 0.9), np.zeros(m.frames),
+                                0.03 * np.cos(np.arange(m.frames) * 0.7)], -1)  # a sliding capture
+    out, _ = make_loop(m, in_place=True)
+    files = outputs.loop_files(out, "blocky")
+    _, local, root, _ = bvh.read(files["loop.bvh"].decode())
+    assert np.degrees(Q.angle_between(local[0], local[-1])).max() < 2e-3
+    assert np.linalg.norm(root[0] - root[-1]) < 2e-6  # metres (the file has 4 decimals of a centimetre)
+    for name in ("loop.glb", "loop_animation.glb"):
+        g = GLB.parse(files[name])
+        _, tracks = read_animation(g)
+        for (_, path), v in tracks.items():
+            if path == "rotation":
+                assert np.abs(Q.dot(Q.normalize(v[0]), Q.normalize(v[-1]))).min() > 1 - 1e-6, name
+            else:
+                assert np.abs(v[0] - v[-1]).max() < 1e-6, name
+    # a capture that is not a loop is left alone
+    assert not m.meta.get("loop")
